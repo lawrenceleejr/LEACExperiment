@@ -153,4 +153,5 @@ def f2_gz_over_f2(x, Z: int, A: int, s2w: float = SIN2_THETA_W):
     xu, xd = xqv_nucleus_per_nucleon(x, Z, A, emc=False)
     num = 2.0 * (2.0 / 3.0) * c["u"][0] * xu + 2.0 * (-1.0 / 3.0) * c["d"][0] * xd
     den = (4.0 / 9.0) * xu + (1.0 / 9.0) * xd
-    return num / den
+    with np.errstate(invalid="ignore", divide="ignore"):
+        return np.where(den > 0, num / np.where(den > 0, den, 1.0), 0.0)
