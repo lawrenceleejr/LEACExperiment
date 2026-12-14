@@ -75,15 +75,6 @@ Lifetime limit: gas losses <= 0.1 x burn-off rate (energy acceptance + 0.3 mrad 
 
 For reference the EIC plans ~10 fb^-1 per year and beam-energy configuration.
 
-## 8. Rates at the baseline target (D, 1e14 atoms/cm^2, both beams)
-
-| stage | sigma_gamma* (Q2<1) [ub/nucleon] | sigma_DIS [nb/nucleon] | DIS rate [Hz] | inelastic rate [Hz] | mu per crossing | ee->Z->hadrons [Hz] | gas lifetime [h] |
-|---|---|---|---|---|---|---|---|
-| FCC-ee Z | 13.4 | 145 | 4.7e2 | 4.4e4 | 1.2e-3 | 5.6e4 | 6.29e+03 |
-| FCC-ee WW | 16.6 | 188 | 6.3e1 | 5.7e3 | 9.6e-4 | - | 6.34e+03 |
-| FCC-ee ZH | 19.0 | 221 | 1.5e1 | 1.3e3 | 8.9e-4 | - | 6.83e+03 |
-| FCC-ee tt-bar | 21.7 | 257 | 3.3e0 | 2.8e2 | 1.4e-3 | - | 7.68e+03 |
-
 ## 5. Projected precision on 2C3u - C3d (SM tree 1.5; CERN mu+-C: 1.57 +- 0.38)
 
 | case (D target, atoms/cm^2) | stat only, offset known | stat, free offset | syst 1e-4/bin, free offset | syst 1e-3/bin, free offset |
@@ -112,3 +103,12 @@ For reference the EIC plans ~10 fb^-1 per year and beam-energy configuration.
 | FCC-ee WW | 12.9 | 47 | 0.005 |
 | FCC-ee ZH | 9.5 | 26 | 0.001 |
 | FCC-ee tt-bar | 6.9 | 15 | 0.000 |
+
+## 8. Rates at the baseline target (D, 1e14 atoms/cm^2, both beams)
+
+| stage | sigma_gamma* (Q2<1) [ub/nucleon] | sigma_DIS [nb/nucleon] | DIS rate [Hz] | inelastic rate [Hz] | mu per crossing | ee->Z->hadrons [Hz] | gas lifetime [h] |
+|---|---|---|---|---|---|---|---|
+| FCC-ee Z | 13.4 | 145 | 4.7e2 | 4.4e4 | 1.2e-3 | 5.6e4 | 6.29e+03 |
+| FCC-ee WW | 16.6 | 188 | 6.3e1 | 5.7e3 | 9.6e-4 | - | 6.34e+03 |
+| FCC-ee ZH | 19.0 | 221 | 1.5e1 | 1.3e3 | 8.9e-4 | - | 6.83e+03 |
+| FCC-ee tt-bar | 21.7 | 257 | 3.3e0 | 2.8e2 | 1.4e-3 | - | 7.68e+03 |

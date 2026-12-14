@@ -605,9 +605,9 @@ def study_rates():
                     "inelastic rate [Hz]", "mu per crossing", "ee->Z->hadrons [Hz]", "gas lifetime [h]"], rows))
 
 
-STUDIES = {"plane": study_plane, "acceptance": study_acceptance, "angles": study_angles, "lumi": study_lumi, "yields": study_yields,
-           "rates": study_rates, "asymmetry": study_asymmetry, "coulomb": study_coulomb,
-           "elastic": study_elastic, "nu": study_nu}
+STUDIES = {"plane": study_plane, "acceptance": study_acceptance, "angles": study_angles, "lumi": study_lumi,
+           "yields": study_yields, "asymmetry": study_asymmetry, "coulomb": study_coulomb,
+           "elastic": study_elastic, "rates": study_rates, "nu": study_nu}
 
 
 def main(argv):
