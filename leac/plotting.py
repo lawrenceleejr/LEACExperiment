@@ -68,7 +68,7 @@ def save(fig, path):
     if len(fig.axes) > 1:
         raise ValueError("Tufte rule: one panel per file")
     path.parent.mkdir(parents=True, exist_ok=True)
-    fig.savefig(path, format="pdf", bbox_inches="tight")
+    fig.savefig(path, format="pdf", bbox_inches="tight", metadata={"CreationDate": None})
     plt.close(fig)
     return path
 
