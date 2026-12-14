@@ -36,7 +36,7 @@ The incoming lepton (energy E) hits a nucleon at rest, so √s = √(M² + 2ME):
 | *EIC 5×41* | 5×41 | 28.6 | 779 | 0.0013 | 415 |
 | *EIC 18×275* | 18×275 | 141 | 18 800 | 5×10⁻⁵ | 10 000 |
 
-![kinematic plane](../figures/kinematic_plane.pdf)
+Figure: [kinematic plane](../figures/kinematic_plane.pdf)
 
 **The (x, Q²) coverage is a subset of the EIC's.** The Z stage sits between
 HERMES and COMPASS, and the tt̄ stage roughly matches COMPASS. A beam–gas
@@ -54,8 +54,8 @@ lepton beam. As a result, DIS electrons stay close to the beam:
 | Z | 34 mrad | 1 % | 127 mrad | 44 % |
 | tt̄ | 8 mrad | 0 % | 73 mrad | 29 % |
 
-![angles](../figures/angles_cumulative.pdf)
-![acceptance Z](../figures/acceptance_Z.pdf)
+Figure: [angles](../figures/angles_cumulative.pdf)
+Figure: [acceptance Z](../figures/acceptance_Z.pdf)
 
 The FCC-ee detector concepts (CLD, IDEA, ALLEGRO) start at about 150 mrad,
 measured from a solenoid axis that sits 15 mrad off each beam. The LumiCal
@@ -97,7 +97,7 @@ L (per nucleon, per beam) = (I/e) · n_atoms · A. Two limits apply:
    baseline of 10¹⁴ D atoms/cm², the beam–gas inelastic rate is 4.4×10⁴ Hz,
    which corresponds to μ = 1.2×10⁻³.
 
-![luminosity](../figures/lumi_vs_density_Z.pdf)
+Figure: [luminosity](../figures/lumi_vs_density_Z.pdf)
 
 The bunch population is roughly the same at every stage, so the density
 limit hardly changes between stages. The luminosity scales with the beam
@@ -120,8 +120,8 @@ electron–quark couplings C₃q = −2 g_A^e g_A^q. On deuterium it measures
 **2C₃u − C₃d**, which is known today only to ±0.38, from CERN μ±C in 1983.
 The proposed JLab SoLID positron measurement aims at ±0.06.
 
-![asymmetry](../figures/charge_asymmetry_Q2.pdf)
-![C3q](../figures/C3q_sensitivity.pdf)
+Figure: [asymmetry](../figures/charge_asymmetry_Q2.pdf)
+Figure: [C3q](../figures/C3q_sensitivity.pdf)
 
 | D target, central + LumiCal | σ(2C₃u−C₃d), stat. | with 10⁻⁴ per-bin syst. | with 10⁻³ per-bin syst. |
 |---|---|---|---|
@@ -145,7 +145,7 @@ charge asymmetry of about −2V/E′. At x=0.3 and Q²=20 GeV² it ranges from
 −3×10⁻⁴ (He) to −3×10⁻³ (Xe), the same size as the electroweak signal and of
 opposite sign.
 
-![coulomb](../figures/coulomb_vs_Z.pdf)
+Figure: [coulomb](../figures/coulomb_vs_Z.pdf)
 
 This cuts both ways. Electroweak measurements should use H and D. On the
 other hand, a noble-gas scan (He, N, Ne, Ar, Kr, Xe) with both charges
@@ -162,7 +162,7 @@ year above that). **The FCC-ee target cannot resolve the proton form-factor
 discrepancy.** Instead, elastic e±p at ε → 1 gives a nearly TPE-free
 calibration of the e⁺/e⁻ relative luminosity.
 
-![elastic](../figures/elastic_epsilon.pdf)
+Figure: [elastic](../figures/elastic_epsilon.pdf)
 
 ## 8. Comparison with the EIC
 
@@ -178,7 +178,7 @@ calibration of the e⁺/e⁻ relative luminosity.
 | detector | built for e⁺e⁻; DIS lepton at 10–150 mrad mostly lost | built for DIS, 4π plus far forward |
 | cost | parasitic to the FCC-ee programme | dedicated facility |
 
-![nu coverage](../figures/nu_coverage.pdf)
+Figure: [nu coverage](../figures/nu_coverage.pdf)
 
 **Complementary topics, where the gas target adds something:**
 
@@ -206,8 +206,8 @@ polarised-lepton and double-spin physics, and full final-state acceptance.
 2. **Impact on the e⁺e⁻ programme.** Pile-up at μ ~ 10⁻³ is small, but its
    effect on precision measurements (LumiCal Bhabha coincidences, Z
    line-shape backgrounds) must be shown to be negligible. Single-arm DIS
-   electrons in the LumiCal amount to about 20 Hz, compared with about 2×10⁴ Hz
-   of Bhabhas.
+   electrons in the LumiCal amount to about 20 Hz per beam at the
+   baseline, compared with O(10⁴) Hz of Bhabhas.
 3. **Physics modelling.** Structure functions are ALLM97 plus an LO valence
    model, the EMC ratio is a fit, and R is held constant. Radiative
    corrections are not applied. A production study should use LHAPDF/nPDF

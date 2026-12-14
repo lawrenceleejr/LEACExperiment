@@ -18,7 +18,7 @@ import numpy as np
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 
-from leac import acceptance, beamgas, dis, elastic, facilities, fits, kinematics, structure, targets, yields  # noqa: E402
+from leac import acceptance, beamgas, dis, elastic, facilities, fits, kinematics, targets, yields  # noqa: E402
 from leac.constants import M_NUCLEON  # noqa: E402
 from leac import plotting as P  # noqa: E402
 
@@ -148,7 +148,6 @@ def study_acceptance():
             if m.sum() < 2:
                 continue
             ax.plot(x[m], q[m], color=col, lw=0.7)
-            i = np.argmax(m) if lab in ("10", "30") else np.where(m)[0][-1]
             P.label_end(ax, x[m][-1], q[m][-1], lab, color=col, size=7, dx=3)
         ax.text(1.2e-3, qmax[-1] * 0.6, rf"{st.label}, $E_e={st.energy:g}$ GeV", fontsize=8)
         ax.text(1.2e-3, qmax[-1] * 0.33, r"contours: lepton angle $\theta_e$ [mrad]", fontsize=7, color=P.MUTED)

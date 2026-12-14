@@ -153,3 +153,22 @@ def test_yields_and_fisher():
     s_free = fits.sigma_2C3u_minus_C3d([ds], sys_floor=0.0)
     s_fixed = fits.sigma_2C3u_minus_C3d([ds], sys_floor=0.0, free_offset=False)
     assert 0 < s_fixed < s_free < np.inf
+
+
+def test_fisher_matches_toy_experiments():
+    D = targets.GASES["D"]
+    lum = yields.integrated_lumi_nb(beamgas.luminosity(Z, 1e14, D), 4 * 1.2e7)
+    y = yields.binned_yields(Z.energy, 1, 2, lum, detector=acceptance.DETECTORS["central+lumical"],
+                             x_edges=yields.log_edges(1e-3, 1, 5), q2_edges=yields.log_edges(1, 1e3, 8))
+    ds = fits.AsymDataset.from_yields(y)
+    sig = fits.sigma_2C3u_minus_C3d([ds])
+    s = ds.dA_du / 2.0                    # D: A = s (2C3u - C3d) + offset
+    M = np.vstack([s, np.ones_like(s)]).T
+    W = 1.0 / ds.sigma_stat**2
+    rng = np.random.default_rng(7)
+    est = []
+    for _ in range(400):
+        a = 1.5 * s + 1e-3 + rng.normal(0.0, ds.sigma_stat)
+        est.append(np.linalg.solve(M.T @ (M * W[:, None]), M.T @ (W * a))[0])
+    assert np.std(est) == pytest.approx(sig, rel=0.15)
+    assert np.mean(est) == pytest.approx(1.5, abs=3 * sig / np.sqrt(400) + 1e-3)
