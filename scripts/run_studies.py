@@ -70,7 +70,10 @@ def study_plane():
         ("EIC-5x41", P.SECOND, 1.2, "hi"), ("EIC-18x275", P.SECOND, 1.2, "hi"),
     ]
     fig, ax = P.figure(4.6, 3.6)
+    ax.set_xscale("log"); ax.set_yscale("log")
+    ax.set_xlim(1e-5, 1.0); ax.set_ylim(1.0, 1e5)
     x = np.geomspace(1e-5, 1.0, 400)
+    along = {"JLab12": 0.12, "HERMES": 0.035, "COMPASS": 4.5e-3, "HERA": 2e-5}
     for key, col, lw, pos in show:
         f = F[key]
         q2 = kinematics.boundary_y(f.s, 0.95, x)
@@ -80,16 +83,16 @@ def study_plane():
         if pos == "hi":
             P.label_end(ax, 1.0, q2[-1], name, color=col)
         elif pos == "lo":
-            P.label_end(ax, x[m][0], 1.0, name, color=col, dx=0, dy=3, ha="left", va="bottom", rotation=0)
+            P.label_on_line(ax, x[m][0], 1.0, 1.0, q2[-1], along[key], name, color=col, size=7,
+                            above=key != "HERMES")
     # W = 2 GeV
     q2w = np.geomspace(1.0, 1e5, 200)
     xw = kinematics.x_at_w2(4.0, q2w)
-    ax.plot(xw, q2w, color=P.LIGHT, lw=0.8, ls=(0, (3, 2)))
-    P.label_end(ax, xw[60], q2w[60], r"$W=2$ GeV", color=P.MUTED, dx=-4, ha="right", size=7)
-    ax.text(2e-5, 3e3, "lines: kinematic limit $y=0.95$", fontsize=7, color=P.MUTED)
-    ax.text(2e-5, 1.2e3, "FCC-ee fixed target (red), EIC (blue)", fontsize=7, color=P.MUTED)
-    ax.set_xscale("log"); ax.set_yscale("log")
-    ax.set_xlim(1e-5, 1.0); ax.set_ylim(1.0, 1e5)
+    ax.plot(xw, q2w, color=P.MUTED, lw=0.6, ls=(0, (3, 2)))
+    ax.text(0.75, 1.3, r"$W=2$ GeV", fontsize=6.5, color=P.MUTED, ha="right", rotation=90)
+    ax.text(2e-5, 3e3, r"lines: kinematic limit $y=0.95$", fontsize=7, color=P.MUTED)
+    ax.text(2e-5, 1.2e3, r"FCC-ee fixed target: $Z$, $WW$, $ZH$, $t\bar t$ (red)", fontsize=7, color=P.ACCENT)
+    ax.text(2e-5, 5e2, "EIC (blue), past experiments (grey)", fontsize=7, color=P.MUTED)
     P.log_ticks(ax, "x", [1e-5, 1e-4, 1e-3, 1e-2, 1e-1, 1])
     P.log_ticks(ax, "y", [1, 10, 100, 1e3, 1e4, 1e5])
     ax.set_xlabel(r"Bjorken $x$"); ax.set_ylabel(r"$Q^2$ [GeV$^2$]")
@@ -175,6 +178,58 @@ def study_acceptance():
 
 
 # =============================================================================
+# 2b. Where do the scattered lepton and the current jet go?
+# =============================================================================
+def study_angles():
+    log("angular distributions")
+    fig, ax = P.figure(4.3, 3.2)
+    rows = []
+    for sk, col, lw in [("Z", P.ACCENT, 1.4), ("tt", P.INK, 1.0)]:
+        st = STAGES[sk]
+        s = facilities.fixed_target_s(st.energy)
+        lx = np.linspace(np.log(1e-4), 0, 400)
+        lq = np.linspace(0, np.log(s), 400)
+        X, Q = np.meshgrid(np.exp(lx), np.exp(lq), indexing="ij")
+        Y = Q / (X * (s - M_NUCLEON**2))
+        W2 = M_NUCLEON**2 + Q * (1 - X) / X
+        m = (Y > 0.01) & (Y < 0.95) & (W2 > 4) & (X < 1)
+        w = np.where(m, dis.d2sigma_dxdq2(X, Q, s, 1, 2, -1) * X * Q, 0.0)
+        _, the = kinematics.fixed_target_lepton(X, Q, st.energy)
+        thq = kinematics.fixed_target_current_jet_angle(X, Q, st.energy)
+        for th, ls, what in [(the, "-", "lepton"), (thq, (0, (3, 2)), "current jet")]:
+            sel = m & np.isfinite(th)
+            order = np.argsort(th[sel])
+            c = np.cumsum(w[sel][order])
+            c /= c[-1]
+            tt = th[sel][order] * 1e3
+            ax.plot(tt, c, color=col, lw=lw if what == "lepton" else 0.8, ls=ls)
+            qlab = {("Z", "lepton"): 0.5, ("tt", "lepton"): 0.5, ("Z", "current jet"): 0.25,
+                    ("tt", "current jet"): 0.75}[(sk, what)]
+            k = np.searchsorted(c, qlab)
+            name = st.label.replace("FCC-ee ", "")
+            P.label_end(ax, tt[k], c[k], f"{name} {what}", color=col, size=7,
+                        dx=-5 if what == "lepton" else 5, ha="right" if what == "lepton" else "left")
+            rows.append([st.label.replace("$", "").replace("\\bar t", "t-bar"), what,
+                         f"{np.interp(0.5, c, tt):.0f}", f"{100 * (1 - np.interp(150, tt, c)):.1f}"])
+    for v in (62, 88, 150):
+        ax.plot([v, v], [1.02, 1.07], color=P.SECOND, lw=0.8, clip_on=False)
+        ax.text(v, 1.08, f"{v}", fontsize=6.5, color=P.SECOND, ha="center", va="bottom")
+    ax.text(50, 1.08, "LumiCal and central-detector edges [mrad]:", fontsize=6.5, color=P.SECOND,
+            va="bottom", ha="right")
+    ax.set_xscale("log")
+    ax.set_xlim(1, 1000); ax.set_ylim(0, 1.0)
+    P.log_ticks(ax, "x", [1, 10, 100, 1000])
+    ax.set_yticks([0, 0.5, 1])
+    ax.set_xlabel("polar angle w.r.t. the lepton beam [mrad]")
+    ax.set_ylabel("fraction of DIS cross section below angle")
+    ax.text(1.2, 0.92, r"$e^-$D, $Q^2>1$, $W^2>4$ GeV$^2$, $0.01<y<0.95$", fontsize=7, color=P.MUTED)
+    P.range_frame(ax, (1, 1000), (0, 1))
+    P.save(fig, FIG / "angles_cumulative")
+    SUMMARY.append("## 2b. Polar angles of the DIS final state (cross-section weighted)\n\n" + md_table(
+        ["stage", "object", "median angle [mrad]", "% above 150 mrad"], rows))
+
+
+# =============================================================================
 # 3. Luminosity vs gas density with machine limits
 # =============================================================================
 def study_lumi():
@@ -198,18 +253,19 @@ def study_lumi():
         if m2.any():
             ax.plot(n[m2], L[m2], color=col, lw=0.6, ls=(0, (1, 2)))
         ax.plot([nlt], [beamgas.luminosity(st, nlt, G)], "o", ms=3, color=col)
-        lab = {"H": "H", "D": "D", "He": "He", "Ar": "Ar", "Xe": "Xe"}[g]
-        P.label_end(ax, nlt, beamgas.luminosity(st, nlt, G), lab, color=col, size=8)
-    for v, lab in [(1e34, "EIC peak (e p)"), (5e31, "HERMES")]:
-        ax.plot([1e11, 1.6e11], [v, v], color=P.SECOND, lw=1.0)
-        P.label_end(ax, 1.6e11, v, lab, color=P.SECOND, size=7)
+        off = {"He": dict(dx=-5, ha="right"), "D": dict(dx=4), "H": dict(dx=4, dy=-3), "Ar": dict(dx=4),
+               "Xe": dict(dx=4)}[g]
+        P.label_end(ax, nlt, beamgas.luminosity(st, nlt, G), g, color=col, size=8, **off)
+    for v, lab in [(1e34, "EIC peak ($ep$)"), (5e31, "HERMES (H, D)")]:
+        ax.plot([4e17, 1e18], [v, v], color=P.SECOND, lw=1.0)
+        P.label_end(ax, 4e17, v, lab, color=P.SECOND, size=7, dx=-3, ha="right")
     for key, yv in [("leak", 3e36), ("smog2", 3e36), ("polcell", 3e36), ("cell", 3e36)]:
         tc = targets.TARGET_CONCEPTS[key]
         ax.plot([tc.areal_density] * 2, [1.5e36, 2.4e36], color=P.MUTED, lw=0.6)
         ax.text(tc.areal_density, 3e36, {"leak": "leak", "smog2": "SMOG2", "polcell": "pol. cell",
                                          "cell": "cell/jet"}[key], fontsize=6.5, color=P.MUTED,
                 ha="center", va="bottom", rotation=90)
-    ax.text(1.5e15, 3e29, "solid: pile-up < 1% per crossing\ndotted: up to beam-lifetime limit (dot)",
+    ax.text(1.5e15, 3e29, "solid: pile-up $<1\\%$ per crossing\ndotted: to beam-lifetime limit (dot)",
             fontsize=6.5, color=P.MUTED)
     ax.set_xscale("log"); ax.set_yscale("log")
     ax.set_xlim(1e11, 1e18); ax.set_ylim(1e29, 1e37)
@@ -332,16 +388,23 @@ def study_asymmetry():
         err = 1.0 / np.sqrt(np.where(ok, nm + npl, 1))
         qc = y.q2_centers
         ax.errorbar(qc[ok], A[ok], yerr=err[ok], fmt=mk, ms=3, color=col, lw=0.8, capsize=0, mfc="white" if sk == "tt" else col)
-        last = np.where(ok)[0][-1]
-        P.label_end(ax, qc[last], A[last], f"{st.label}, {st.years:g} yr", color=col, size=7.5)
+        idx = np.where(ok & (A < 0.03))[0][-1]
+        if sk == "Z":
+            P.label_end(ax, qc[idx], A[idx], f"{st.label}, {st.years:g} yr", color=col, size=7.5, dx=-6, ha="right")
+        else:
+            P.label_end(ax, qc[idx], A[idx] - err[idx], f"{st.label}, {st.years:g} yr", color=col, size=7.5,
+                        dx=4, dy=-2, va="top")
     # Coulomb distortion for a heavy target (Xe), Z stage, illustrative at x=0.3, y ~ 0.5
     q2c = np.geomspace(2, 80, 60)
     s = facilities.fixed_target_s(STAGES["Z"].energy)
     xc = q2c / (0.5 * (s - M_NUCLEON**2))
     ok = xc < 0.9
     ac = dis.coulomb_charge_asymmetry(STAGES["Z"].energy, xc[ok], q2c[ok], 54, 131)
-    ax.plot(q2c[ok], ac, color=P.SECOND, lw=0.8, ls=(0, (3, 2)))
-    P.label_end(ax, q2c[ok][-1], ac[-1], "Coulomb distortion, Xe\n($Z$ stage, $y=0.5$)", color=P.SECOND, size=7)
+    vis = ac > -0.006
+    ax.plot(q2c[ok][vis], ac[vis], color=P.SECOND, lw=0.8, ls=(0, (3, 2)))
+    k = np.argmin(np.abs(q2c[ok] - 6))
+    P.label_end(ax, q2c[ok][k], ac[k], "Coulomb distortion if Xe\n($Z$ stage, $y=0.5$)", color=P.SECOND,
+                size=7, dx=-4, dy=-4, ha="right", va="top")
     ax.axhline(0, color=P.LIGHT, lw=0.6, zorder=0)
     ax.set_xscale("log")
     ax.set_xlim(1, 400); ax.set_ylim(-0.006, 0.03)
@@ -375,14 +438,17 @@ def study_asymmetry():
               "tt 5 yr, 1e14": (P.INK, 1.0, "-"), "all stages, 1e14": (P.INK, 0.7, (0, (1, 1.5)))}
     lab = {"Z 4 yr, 1e14": r"$Z$, 4 yr, $10^{14}$", "Z 4 yr, 1e15": r"$Z$, 4 yr, $10^{15}$",
            "tt 5 yr, 1e14": r"$t\bar t$, 5 yr, $10^{14}$", "all stages, 1e14": r"all stages, $10^{14}$"}
+    dys = {"Z 4 yr, 1e14": 3, "Z 4 yr, 1e15": 1, "tt 5 yr, 1e14": 0, "all stages, 1e14": -5}
     for name, (col, lw, ls) in styles.items():
         ax.plot(floors, curves[name], color=col, lw=lw, ls=ls)
-        P.label_end(ax, floors[-1], curves[name][-1], lab[name], color=col, size=7)
-    for v, t in [(0.38, r"CERN $\mu^\pm$C (1983)"), (0.06, "JLab SoLID $e^+$ goal")]:
+        P.label_end(ax, floors[-1], curves[name][-1], lab[name], color=col, size=7, dy=dys[name])
+    for v, txt in [(0.38, r"CERN $\mu^\pm$C (1983)"), (0.06, "JLab SoLID $e^+$ goal")]:
         ax.axhline(v, color=P.SECOND, lw=0.6, ls=(0, (4, 2)))
-        ax.text(1.1e-5, v * 1.08, t, fontsize=7, color=P.SECOND, va="bottom")
+        above = "SoLID" in txt
+        ax.text(1.1e-5, v * 1.08 if above else v / 1.08, txt, fontsize=7, color=P.SECOND,
+                va="bottom" if above else "top")
     ax.set_xscale("log"); ax.set_yscale("log")
-    ax.set_xlim(1e-5, 3e-3); ax.set_ylim(3e-3, 1.0)
+    ax.set_xlim(1e-5, 3e-3); ax.set_ylim(1e-2, 1.0)
     P.log_ticks(ax, "x", [1e-5, 1e-4, 1e-3])
     P.log_ticks(ax, "y", [0.01, 0.1, 1])
     ax.set_xlabel("uncorrelated systematic per bin on $A$")
@@ -422,17 +488,19 @@ def study_coulomb():
     ax.plot(zs, np.abs(ac), "o", ms=3.5, color=P.SECOND)
     ax.plot(zs, aew, "s", ms=3.5, color=P.ACCENT, mfc="white")
     for z, a, g in zip(zs, np.abs(ac), gases):
-        P.label_end(ax, z, a, g, color=P.SECOND, size=7, dx=0, dy=5, ha="center", va="bottom")
-    P.label_end(ax, zs[-1], aew[-1], r"electroweak ($\gamma Z$)", color=P.ACCENT, size=7, dx=0, dy=-6, ha="right", va="top")
-    P.label_end(ax, zs[2], abs(ac[2]), "|Coulomb (EMA)|", color=P.SECOND, size=7, dx=8, dy=-8, va="top")
+        P.label_end(ax, z, a, g, color=P.SECOND, size=7, dx=5, dy=0, ha="left", va="center")
+    P.label_end(ax, zs[3], aew[3], r"electroweak ($\gamma Z$), $e^->e^+$", color=P.ACCENT, size=7, dx=0, dy=5,
+                ha="center", va="bottom")
+    P.label_end(ax, zs[0], abs(ac[0]), "Coulomb distortion (EMA), $e^+>e^-$", color=P.SECOND, size=7, dx=0,
+                dy=-6, ha="left", va="top")
     ax.set_yscale("log")
-    ax.set_xlim(0, 58); ax.set_ylim(1e-5, 1e-2)
+    ax.set_xlim(0, 58); ax.set_ylim(1e-4, 1e-2)
     ax.set_xticks(zs)
-    P.log_ticks(ax, "y", [1e-5, 1e-4, 1e-3, 1e-2])
+    P.log_ticks(ax, "y", [1e-4, 1e-3, 1e-2])
     ax.set_xlabel("nuclear charge $Z$")
     ax.set_ylabel(r"$e^-/e^+$ asymmetry")
     ax.text(1, 6e-3, rf"$Z$ stage, $x={x}$, $Q^2={q2:g}$ GeV$^2$", fontsize=7, color=P.MUTED)
-    P.range_frame(ax, (zs[0], zs[-1]), (1e-5, 1e-2))
+    P.range_frame(ax, (zs[0], zs[-1]), (1e-4, 1e-2))
     P.save(fig, FIG / "coulomb_vs_Z")
     SUMMARY.append("## 6. Charge asymmetry from Coulomb distortion vs electroweak (Z stage, x=0.3, Q2=20)\n\n" + md_table(
         ["gas", "Z", "A_Coulomb (EMA)", "A_EW"], [[g, z, f"{a:.2e}", f"{b:.2e}"] for g, z, a, b in zip(gases, zs, ac, aew)]))
@@ -443,31 +511,42 @@ def study_coulomb():
 # =============================================================================
 def study_elastic():
     log("elastic")
-    fig, ax = P.figure(4.2, 3.2)
-    for e, lab, col, lw in [(2.01, r"OLYMPUS, 2 GeV", P.MUTED, 0.8), (27.6, "HERMES, 27.6 GeV", P.MUTED, 0.8),
-                            (45.6, r"FCC-ee $Z$", P.ACCENT, 1.4), (182.5, r"FCC-ee $t\bar t$", P.ACCENT, 1.0)]:
-        q2 = np.geomspace(0.1, min(elastic.q2_max_elastic(e), 30) * 0.999, 200)
-        eps = elastic.epsilon(e, q2)
-        ax.plot(q2, eps, color=col, lw=lw)
-        P.label_end(ax, q2[-1], eps[-1], lab, color=col, size=7)
-    ax.set_xscale("log")
-    ax.set_xlim(0.1, 30); ax.set_ylim(0, 1.0)
-    P.log_ticks(ax, "x", [0.1, 1, 10])
-    ax.set_yticks([0, 0.5, 0.9, 1.0])
-    ax.set_xlabel(r"$Q^2$ [GeV$^2$]"); ax.set_ylabel(r"virtual-photon polarisation $\varepsilon$")
-    ax.text(0.12, 0.3, "two-photon exchange in $e^+p/e^-p$\nscales as $(1-\\varepsilon)$", fontsize=7, color=P.MUTED)
-    P.range_frame(ax, (0.1, 30), (0, 1))
-    P.save(fig, FIG / "elastic_epsilon")
-
-    rows = []
+    reach, rows = {}, []
     for sk, st in STAGES.items():
         lum = _stage_lumi_nb(st, "H", BASE_DENSITY)
         q2 = np.geomspace(1, elastic.q2_max_elastic(st.energy) * 0.99, 200)
         N = elastic.counts_above_q2(st.energy, q2, lum)
         q_reach = q2[np.where(N >= 100)[0][-1]] if (N >= 100).any() else np.nan
+        reach[sk] = q_reach
         th = elastic.theta_elastic(st.energy, q_reach)
         rows.append([st.label.replace("$", "").replace("\\bar t", "t-bar"), f"{q_reach:.1f}",
                      f"{1e3 * th:.0f}", f"{1 - elastic.epsilon(st.energy, q_reach):.3f}"])
+    fig, ax = P.figure(4.2, 3.2)
+    for e, lab, col, lw, qend in [(2.01, "OLYMPUS, 2 GeV", P.MUTED, 0.8, None),
+                                  (27.6, "HERMES, 27.6 GeV", P.MUTED, 0.8, None),
+                                  (45.6, r"FCC-ee $Z$", P.ACCENT, 1.4, reach["Z"]),
+                                  (182.5, r"FCC-ee $t\bar t$", P.ACCENT, 1.0, reach["tt"])]:
+        qmax = min(elastic.q2_max_elastic(e) * 0.999, 30.0 if qend is None else qend)
+        q2 = np.geomspace(0.1, qmax, 200)
+        eps = elastic.epsilon(e, q2)
+        ax.plot(q2, eps, color=col, lw=lw)
+        if qend is not None:
+            ax.plot([q2[-1]], [eps[-1]], "o", ms=3, color=col)
+            up = e > 100
+            P.label_end(ax, q2[-1], eps[-1], lab, color=col, size=7, dx=-4 if up else 4, dy=5 if up else -5,
+                        ha="right" if up else "left", va="bottom" if up else "top")
+        else:
+            P.label_end(ax, q2[-1], eps[-1], lab, color=col, size=7)
+    ax.set_xscale("log")
+    ax.set_xlim(0.1, 30); ax.set_ylim(0, 1.0)
+    P.log_ticks(ax, "x", [0.1, 1, 10])
+    ax.set_yticks([0, 0.5, 0.9, 1.0])
+    ax.set_xlabel(r"$Q^2$ [GeV$^2$]"); ax.set_ylabel(r"virtual-photon polarisation $\varepsilon$")
+    ax.text(0.12, 0.22, "two-photon exchange in $e^+p/e^-p$\nscales as $(1-\\varepsilon)$\n\n"
+            "FCC-ee curves end where 100 events/yr\nremain above $Q^2$ ($10^{14}$ H cm$^{-2}$)",
+            fontsize=7, color=P.MUTED)
+    P.range_frame(ax, (0.1, 30), (0, 1))
+    P.save(fig, FIG / "elastic_epsilon")
     SUMMARY.append("## 7. Elastic e p (H at 1e14/cm^2, 1 year, e- beam): Q2 with >=100 events above it\n\n" + md_table(
         ["stage", "Q2 reach [GeV2]", "theta_e [mrad]", "1 - epsilon"], rows))
 
@@ -526,7 +605,7 @@ def study_rates():
                     "inelastic rate [Hz]", "mu per crossing", "ee->Z->hadrons [Hz]", "gas lifetime [h]"], rows))
 
 
-STUDIES = {"plane": study_plane, "acceptance": study_acceptance, "lumi": study_lumi, "yields": study_yields,
+STUDIES = {"plane": study_plane, "acceptance": study_acceptance, "angles": study_angles, "lumi": study_lumi, "yields": study_yields,
            "rates": study_rates, "asymmetry": study_asymmetry, "coulomb": study_coulomb,
            "elastic": study_elastic, "nu": study_nu}
 
