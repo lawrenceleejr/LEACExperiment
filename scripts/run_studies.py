@@ -18,7 +18,7 @@ import numpy as np
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 
-from leac import acceptance, beamgas, dis, elastic, facilities, fits, kinematics, targets, yields  # noqa: E402
+from leac import acceptance, beamgas, dis, elastic, facilities, fits, kinematics, mdi, targets, yields  # noqa: E402
 from leac.constants import M_NUCLEON  # noqa: E402
 from leac import plotting as P  # noqa: E402
 
@@ -118,47 +118,51 @@ def study_plane():
 # =============================================================================
 # 2. Scattered-lepton angle and detector acceptance (Z stage)
 # =============================================================================
+def _acceptance_map(stage_key, det_key, shade_label, fname):
+    st = STAGES[stage_key]
+    s = facilities.fixed_target_s(st.energy)
+    fig, ax = P.figure(4.4, 3.4)
+    x = np.geomspace(1e-3, 1, 300)
+    qmax = kinematics.boundary_y(s, 0.95, x)
+    q2w = kinematics.x_at_w2
+    # accepted region (>= 50 % of azimuth), shaded very lightly
+    lx = np.linspace(-3, 0, 220); lq = np.linspace(0, np.log10(qmax[-1] * 1.05), 200)
+    X, Q = np.meshgrid(10**lx, 10**lq, indexing="ij")
+    det = acceptance.DETECTORS[det_key]
+    acc = det.accept_xq2(X, Q, st.energy)
+    Y = Q / (X * (s - M_NUCLEON**2))
+    W2 = M_NUCLEON**2 + Q * (1 - X) / X
+    acc = np.where((Y <= 0.95) & (W2 >= 4.0), acc, np.nan)
+    ax.contourf(X, Q, acc, levels=[0.5, 1.01], colors=["#f2dede"])
+    ax.plot(x, qmax, color=P.INK, lw=1.0)
+    P.label_end(ax, 1.0, qmax[-1], r"$y=0.95$", color=P.INK, size=7)
+    qq = np.geomspace(1, qmax[-1], 200)
+    ax.plot(q2w(4.0, qq), qq, color=P.MUTED, lw=0.7, ls=(0, (3, 2)))
+    for th, lab, col in [(0.010, "10", P.MUTED), (0.030, "30", P.MUTED), (0.062, "62", P.SECOND),
+                         (0.088, "88", P.SECOND), (0.150, "150", P.ACCENT), (0.3, "300", P.MUTED),
+                         (1.0, "1000", P.MUTED)]:
+        q = kinematics.fixed_target_q2_at_angle(th, st.energy, x=x)
+        m = (q <= qmax) & (q >= 1)
+        if m.sum() < 2:
+            continue
+        ax.plot(x[m], q[m], color=col, lw=0.7)
+        P.label_end(ax, x[m][-1], q[m][-1], lab, color=col, size=7, dx=3)
+    ax.text(1.2e-3, qmax[-1] * 0.6, rf"{st.label}, $E_e={st.energy:g}$ GeV", fontsize=8)
+    ax.text(1.2e-3, qmax[-1] * 0.33, r"contours: lepton angle $\theta_e$ [mrad]", fontsize=7, color=P.MUTED)
+    ax.text(1.2e-3, qmax[-1] * 0.19, "shaded: " + shade_label, fontsize=7, color=P.ACCENT)
+    ax.set_xscale("log"); ax.set_yscale("log")
+    ax.set_xlim(1e-3, 1); ax.set_ylim(1, qmax[-1] * 1.05)
+    P.log_ticks(ax, "x", [1e-3, 1e-2, 1e-1, 1])
+    P.log_ticks(ax, "y", [1, 10, 100] + ([1000] if qmax[-1] > 1000 else []))
+    ax.set_xlabel(r"Bjorken $x$"); ax.set_ylabel(r"$Q^2$ [GeV$^2$]")
+    P.range_frame(ax, (1e-3, 1), (1, 10 ** np.floor(np.log10(qmax[-1]))))
+    P.save(fig, FIG / fname)
+
+
 def study_acceptance():
     log("acceptance map")
     for stage_key in ("Z", "tt"):
-        st = STAGES[stage_key]
-        s = facilities.fixed_target_s(st.energy)
-        fig, ax = P.figure(4.4, 3.4)
-        x = np.geomspace(1e-3, 1, 300)
-        qmax = kinematics.boundary_y(s, 0.95, x)
-        q2w = kinematics.x_at_w2
-        # accepted region (central + LumiCal), shaded very lightly
-        lx = np.linspace(-3, 0, 220); lq = np.linspace(0, np.log10(qmax[-1] * 1.05), 200)
-        X, Q = np.meshgrid(10**lx, 10**lq, indexing="ij")
-        det = acceptance.DETECTORS[DETECTOR]
-        acc = det.accept_xq2(X, Q, st.energy)
-        Y = Q / (X * (s - M_NUCLEON**2))
-        W2 = M_NUCLEON**2 + Q * (1 - X) / X
-        acc = np.where((Y <= 0.95) & (W2 >= 4.0), acc, np.nan)
-        ax.contourf(X, Q, acc, levels=[0.5, 1.01], colors=["#f2dede"])
-        ax.plot(x, qmax, color=P.INK, lw=1.0)
-        P.label_end(ax, 1.0, qmax[-1], r"$y=0.95$", color=P.INK, size=7)
-        qq = np.geomspace(1, qmax[-1], 200)
-        ax.plot(q2w(4.0, qq), qq, color=P.MUTED, lw=0.7, ls=(0, (3, 2)))
-        for th, lab, col in [(0.010, "10", P.MUTED), (0.030, "30", P.MUTED), (0.062, "62", P.SECOND),
-                             (0.088, "88", P.SECOND), (0.150, "150", P.ACCENT), (0.3, "300", P.MUTED),
-                             (1.0, "1000", P.MUTED)]:
-            q = kinematics.fixed_target_q2_at_angle(th, st.energy, x=x)
-            m = (q <= qmax) & (q >= 1)
-            if m.sum() < 2:
-                continue
-            ax.plot(x[m], q[m], color=col, lw=0.7)
-            P.label_end(ax, x[m][-1], q[m][-1], lab, color=col, size=7, dx=3)
-        ax.text(1.2e-3, qmax[-1] * 0.6, rf"{st.label}, $E_e={st.energy:g}$ GeV", fontsize=8)
-        ax.text(1.2e-3, qmax[-1] * 0.33, r"contours: lepton angle $\theta_e$ [mrad]", fontsize=7, color=P.MUTED)
-        ax.text(1.2e-3, qmax[-1] * 0.19, "shaded: central detector + LumiCal", fontsize=7, color=P.ACCENT)
-        ax.set_xscale("log"); ax.set_yscale("log")
-        ax.set_xlim(1e-3, 1); ax.set_ylim(1, qmax[-1] * 1.05)
-        P.log_ticks(ax, "x", [1e-3, 1e-2, 1e-1, 1])
-        P.log_ticks(ax, "y", [1, 10, 100] + ([1000] if qmax[-1] > 1000 else []))
-        ax.set_xlabel(r"Bjorken $x$"); ax.set_ylabel(r"$Q^2$ [GeV$^2$]")
-        P.range_frame(ax, (1e-3, 1), (1, 10 ** np.floor(np.log10(qmax[-1]))))
-        P.save(fig, FIG / f"acceptance_{stage_key}")
+        _acceptance_map(stage_key, DETECTOR, "central detector + LumiCal", f"acceptance_{stage_key}")
 
     # acceptance-integrated cross sections per detector model
     rows = []
@@ -604,9 +608,158 @@ def study_rates():
                     "inelastic rate [Hz]", "mu per crossing", "ee->Z->hadrons [Hz]", "gas lifetime [h]"], rows))
 
 
+# =============================================================================
+# 9. An LHCb-like forward spectrometer (dedicated fixed-target IP)
+# =============================================================================
+def _accepted_fraction(st, det, y_min=0.01, jet=False):
+    s = facilities.fixed_target_s(st.energy)
+    tot = dis.integrated_cross_section_nb(s, 1, 2, -1, y_min=0.01)
+    if jet:
+        def acc(X, Q):
+            return det.accept_direction(kinematics.fixed_target_current_jet_angle(X, Q, st.energy))
+    else:
+        def acc(X, Q):
+            return det.accept_xq2(X, Q, st.energy)
+    return dis.integrated_cross_section_nb(s, 1, 2, -1, y_min=y_min, accept=acc) / tot
+
+
+def study_forward():
+    log("forward spectrometer: acceptance vs inner angle")
+    tmins = np.array([1, 2, 3, 5, 7, 10, 15, 20, 30, 50]) * 1e-3
+    fig, ax = P.figure(4.3, 3.2)
+    for sk, col, lw in [("Z", P.ACCENT, 1.4), ("WW", P.ACCENT, 0.7), ("ZH", P.INK, 0.7), ("tt", P.INK, 1.4)]:
+        st = STAGES[sk]
+        fr = [_accepted_fraction(st, acceptance.lhcb_like(tm, with_central=True)) for tm in tmins]
+        ax.plot(tmins * 1e3, fr, color=col, lw=lw)
+        P.label_end(ax, tmins[-1] * 1e3, fr[-1], st.label.replace("FCC-ee ", ""), color=col, size=7.5)
+        DATA.setdefault("forward_fraction_vs_tmin", {})[sk] = list(map(float, fr))
+    ax.plot([10, 10], [1.03, 1.08], color=P.SECOND, lw=0.8, clip_on=False)
+    ax.text(10, 1.09, "LHCb inner edge", fontsize=6.5, color=P.SECOND, ha="center", va="bottom")
+    ax.set_xscale("log")
+    ax.set_xlim(1, 50); ax.set_ylim(0, 1)
+    P.log_ticks(ax, "x", [1, 2, 5, 10, 20, 50])
+    ax.set_yticks([0, 0.5, 1])
+    ax.set_xlabel(r"inner edge of the forward arms $\theta_{\min}$ [mrad]")
+    ax.set_ylabel("accepted fraction of DIS cross section")
+    ax.text(1.1, 0.08, r"LHCb-like arms (to 300 $\times$ 250 mrad) + central;" "\n"
+            r"$e^-$D, $Q^2>1$, $W^2>4$ GeV$^2$, $0.01<y<0.95$", fontsize=6.5, color=P.MUTED)
+    P.range_frame(ax, (1, 50), (0, 1))
+    P.save(fig, FIG / "forward_theta_min")
+
+    log("forward spectrometer: acceptance maps, yields")
+    for sk in ("Z", "tt"):
+        _acceptance_map(sk, "lhcb+central", "LHCb-like arms (10-300 mrad) + central", f"acceptance_{sk}_lhcb")
+
+    rows = []
+    for sk, st in STAGES.items():
+        r = [st.label.replace("$", "").replace("\\bar t", "t-bar")]
+        r.append(f"{100 * _accepted_fraction(st, acceptance.DETECTORS['central+lumical']):.0f}%")
+        for tm in (0.002, 0.005, 0.010, 0.020):
+            r.append(f"{100 * _accepted_fraction(st, acceptance.lhcb_like(tm, with_central=True)):.0f}%")
+        r.append(f"{100 * _accepted_fraction(st, acceptance.DETECTORS['lhcb+central'], y_min=0.1):.0f}%")
+        r.append(f"{100 * _accepted_fraction(st, acceptance.DETECTORS['central'], jet=True):.0f}%")
+        r.append(f"{100 * _accepted_fraction(st, acceptance.DETECTORS['lhcb+central'], jet=True):.0f}%")
+        rows.append(r)
+    SUMMARY.append(
+        "## 9a. LHCb-like forward arms: accepted fraction of the e-D DIS cross section (Q2>1, W2>4, y>0.01)\n\n"
+        "Arms along each outgoing beam, |theta_x|<300 mrad, |theta_y|<250 mrad, theta>theta_min, 5 mrad dead cone "
+        "around the other beam's pipe at 30 mrad; plus the central detector (>150 mrad).\n\n" + md_table(
+            ["stage", "central+LumiCal", "arms 2 mrad", "arms 5 mrad", "arms 10 mrad", "arms 20 mrad",
+             "arms 10 mrad, y>0.1", "current jet in central", "current jet in arms 10 mrad"], rows))
+
+    st = STAGES["Z"]
+    lum = _stage_lumi_nb(st, BASE_GAS, BASE_DENSITY)
+    edges_x = yields.log_edges(1e-3, 1.0, 5)
+    edges_q = yields.log_edges(1.0, 1e3, 5)
+    y = yields.binned_yields(st.energy, 1, 2, lum, detector=acceptance.DETECTORS["lhcb+central"],
+                             x_edges=edges_x, q2_edges=edges_q)
+    title = (f"{st.label}, e$^-$D, {sci(BASE_DENSITY, 0)} cm$^{{-2}}$, 1 yr\nLHCb-like arms + central\n"
+             r"numbers: $\log_{10}$ events per bin")
+    _yield_map(y, title, FIG / "yields_Z_D_lhcb", (1e-3, 1.0), (1.0, 100.0))
+    DATA["forward_yield_Z_1e14_Q2gt1"] = float(np.sum(y.n_minus))
+
+    log("forward spectrometer: dipole synchrotron radiation")
+    rows = []
+    for sk, stg in STAGES.items():
+        rows.append([stg.label.replace("$", "").replace("\\bar t", "t-bar"),
+                     f"{1e3 * mdi.deflection_rad(stg.energy, 4.0):.1f}",
+                     f"{mdi.sr_power_w(stg.energy, stg.current, 1.0, 4.0) / 1e6:.1f}",
+                     f"{mdi.critical_energy_kev(stg.energy, 1.0) / 1e3:.1f}"])
+    rows.append(["LHC 7 TeV p (LHCb)", f"{1e3 * mdi.deflection_rad(7000.0, 4.0):.2f}", "~0", "-"])
+    SUMMARY.append(
+        "## 9b. Why an LHCb-style dipole cannot sit on the beam line (4 Tm = 1 T x 4 m), per beam\n\n"
+        "The FCC-ee synchrotron-radiation budget is 50 MW per beam for the whole ring.\n\n" + md_table(
+            ["stage", "beam deflection [mrad]", "SR power [MW]", "critical energy [MeV]"], rows))
+
+    log("forward spectrometer: dedicated-IP luminosity and C3q")
+    D = targets.GASES["D"]
+    sg = beamgas.photoproduction_cross_section_nb(st.energy) + dis.integrated_cross_section_nb(
+        facilities.fixed_target_s(st.energy), 1, 2, -1)
+    dens_mu = {mu: beamgas.max_density_pileup(st, D, sg, mu) for mu in (1e-3, 1e-2, 1e-1)}
+    n_lt = beamgas.max_density_lifetime(st, D, LIFETIME_BUDGET)
+    DATA["forward_density_mu"] = {str(k): float(v) for k, v in dens_mu.items()}
+
+    ref_dens = 1e14
+    lum4 = _stage_lumi_nb(st, "D", ref_dens, st.years)
+    ys = {}
+    for dk in ("central+lumical", "lhcb+central"):
+        ys[dk] = yields.binned_yields(st.energy, 1, 2, lum4, detector=acceptance.DETECTORS[dk],
+                                      x_edges=yields.log_edges(1e-3, 1.0, 5),
+                                      q2_edges=yields.log_edges(1.0, 1e3, 8))
+    dens_grid = np.geomspace(1e13, 3e16, 25)
+    fig, ax = P.figure(4.4, 3.3)
+    curves = {}
+    for dk, col in [("central+lumical", P.MUTED), ("lhcb+central", P.ACCENT)]:
+        for floor, ls, lw in [(0.0, "-", 1.2), (1e-4, (0, (3, 2)), 0.8)]:
+            v = [fits.sigma_2C3u_minus_C3d([fits.AsymDataset.from_yields(ys[dk], scale=d / ref_dens,
+                                                                         e_beam=st.energy)],
+                                           sys_floor=floor, arm_tilt=True) for d in dens_grid]
+            curves[(dk, floor)] = v
+            ax.plot(dens_grid, v, color=col, lw=lw, ls=ls)
+    P.label_end(ax, dens_grid[-1], curves[("lhcb+central", 0.0)][-1], "LHCb-like arms, stat.",
+                color=P.ACCENT, size=7)
+    P.label_end(ax, dens_grid[-1], curves[("lhcb+central", 1e-4)][-1], r"arms, $10^{-4}$ syst./bin",
+                color=P.ACCENT, size=7, dy=4)
+    P.label_end(ax, dens_grid[0], curves[("central+lumical", 0.0)][0], "central + LumiCal",
+                color=P.MUTED, size=7, dx=0, dy=6, ha="left", va="bottom")
+    for v, txt in [(0.38, r"CERN $\mu^\pm$C (1983)"), (0.06, "JLab SoLID $e^+$ goal")]:
+        ax.axhline(v, color=P.SECOND, lw=0.6, ls=(0, (4, 2)))
+        ax.text(3e16, v * 1.08, txt, fontsize=6.5, color=P.SECOND, va="bottom", ha="right")
+    for mu, d in dens_mu.items():
+        ax.plot([d, d], [1.3, 1.7], color=P.INK, lw=0.7, clip_on=False)
+        ax.text(d, 1.8, rf"$\mu={mu:g}$", fontsize=6.5, ha="center", va="bottom")
+    ax.set_xscale("log"); ax.set_yscale("log")
+    ax.set_xlim(1e13, 3e16); ax.set_ylim(1e-3, 1.0)
+    P.log_ticks(ax, "x", [1e13, 1e14, 1e15, 1e16])
+    P.log_ticks(ax, "y", [1e-3, 1e-2, 0.1, 1])
+    ax.set_xlabel(r"D areal density [atoms cm$^{-2}$]")
+    ax.set_ylabel(r"$\sigma(2C_{3u}-C_{3d})$, $Z$ run (4 yr)")
+    ax.text(1.2e13, 1.3e-3, "free $e^+/e^-$ offset and arm-to-arm efficiency tilts\n"
+            "tick marks: beam-gas interactions per crossing", fontsize=6.5, color=P.MUTED)
+    P.range_frame(ax, (1e13, 3e16), (1e-3, 1))
+    P.save(fig, FIG / "C3q_sensitivity_forward")
+
+    rows = []
+    for label, d in [("1e14 (mu~1e-3)", 1e14), ("1e15 (mu~1e-2)", 1e15),
+                     (f"{sci(dens_mu[1e-1])} (mu=0.1, dedicated IP)", dens_mu[1e-1])]:
+        for dk in ("central+lumical", "lhcb+central"):
+            ds = fits.AsymDataset.from_yields(ys[dk], scale=d / ref_dens, e_beam=st.energy)
+            r = [label, dk, sci(beamgas.luminosity(st, d, D))]
+            r += [f"{fits.sigma_2C3u_minus_C3d([ds], sys_floor=f):.3f}" for f in (0.0, 1e-4, 1e-3)]
+            r += [f"{fits.sigma_2C3u_minus_C3d([ds], sys_floor=1e-4, arm_tilt=True):.3f}"]
+            rows.append(r)
+    SUMMARY.append(
+        "## 9c. 2C3u - C3d from the Z run (4 yr, D) with LHCb-like arms\n\n"
+        f"Beam-lifetime limit for D: {sci(n_lt)} atoms/cm^2. A dedicated (non-colliding) IP can tolerate "
+        "LHCb-like pile-up, so mu = 0.1 is shown.\n\n" + md_table(
+            ["D density", "detector", "L / nucleon / beam", "stat", "syst 1e-4", "syst 1e-3",
+             "syst 1e-4 + free arm tilts"], rows))
+
+
 STUDIES = {"plane": study_plane, "acceptance": study_acceptance, "angles": study_angles, "lumi": study_lumi,
            "yields": study_yields, "asymmetry": study_asymmetry, "coulomb": study_coulomb,
-           "elastic": study_elastic, "rates": study_rates, "nu": study_nu}
+           "elastic": study_elastic, "rates": study_rates, "nu": study_nu,
+           "forward": study_forward}
 
 
 def main(argv):
