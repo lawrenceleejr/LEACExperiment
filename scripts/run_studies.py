@@ -146,7 +146,8 @@ def _acceptance_map(stage_key, det_key, shade_label, fname):
         if m.sum() < 2:
             continue
         ax.plot(x[m], q[m], color=col, lw=0.7)
-        P.label_end(ax, x[m][-1], q[m][-1], lab, color=col, size=7, dx=3)
+        if q[m][-1] < 0.8 * qmax[-1]:          # skip labels that would collide with the y=0.95 label
+            P.label_end(ax, x[m][-1], q[m][-1], lab, color=col, size=7, dx=3)
     ax.text(1.2e-3, qmax[-1] * 0.6, rf"{st.label}, $E_e={st.energy:g}$ GeV", fontsize=8)
     ax.text(1.2e-3, qmax[-1] * 0.33, r"contours: lepton angle $\theta_e$ [mrad]", fontsize=7, color=P.MUTED)
     ax.text(1.2e-3, qmax[-1] * 0.19, "shaded: " + shade_label, fontsize=7, color=P.ACCENT)
@@ -631,7 +632,8 @@ def study_forward():
         st = STAGES[sk]
         fr = [_accepted_fraction(st, acceptance.lhcb_like(tm, with_central=True)) for tm in tmins]
         ax.plot(tmins * 1e3, fr, color=col, lw=lw)
-        P.label_end(ax, tmins[-1] * 1e3, fr[-1], st.label.replace("FCC-ee ", ""), color=col, size=7.5)
+        P.label_end(ax, tmins[-1] * 1e3, fr[-1], st.label.replace("FCC-ee ", ""), color=col, size=7.5,
+                    dy={"Z": 0, "WW": 5, "ZH": 0, "tt": -5}[sk])
         DATA.setdefault("forward_fraction_vs_tmin", {})[sk] = list(map(float, fr))
     ax.plot([10, 10], [1.03, 1.08], color=P.SECOND, lw=0.8, clip_on=False)
     ax.text(10, 1.09, "LHCb inner edge", fontsize=6.5, color=P.SECOND, ha="center", va="bottom")

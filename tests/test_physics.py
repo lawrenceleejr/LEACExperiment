@@ -172,3 +172,49 @@ def test_fisher_matches_toy_experiments():
         est.append(np.linalg.solve(M.T @ (M * W[:, None]), M.T @ (W * a))[0])
     assert np.std(est) == pytest.approx(sig, rel=0.15)
     assert np.mean(est) == pytest.approx(1.5, abs=3 * sig / np.sqrt(400) + 1e-3)
+
+
+# --- forward spectrometer / MDI -------------------------------------------------------
+def test_lhcb_like_acceptance_shape():
+    from leac import acceptance as acc
+    det = acc.lhcb_like(0.010)
+    th = np.array([0.005, 0.020, 0.030, 0.100, 0.290, 0.350])
+    f = det.accept(th, np.full(th.shape, 10.0))
+    assert f[0] == 0.0 and f[1] == 1.0 and f[3] == 1.0
+    assert 0.9 < f[2] < 1.0                     # other beam's pipe at 30 mrad
+    assert 0.0 < f[4] < 1.0 and f[5] < f[4]     # rectangular 300 x 250 mrad edge
+    nohole = acc.lhcb_like(0.010, hole=False)
+    assert nohole.accept(np.array([0.030]), np.array([10.0]))[0] == 1.0
+    assert det.accept_direction(np.array([0.1]))[0] == 1.0
+
+
+def test_forward_arms_recover_z_pole_dis():
+    from leac import acceptance as acc
+    s = facilities.fixed_target_s(Z.energy)
+    det = acc.DETECTORS["lhcb+central"]
+    tot = dis.integrated_cross_section_nb(s, 1, 2, -1)
+    a = dis.integrated_cross_section_nb(s, 1, 2, -1, accept=lambda X, Q: det.accept_xq2(X, Q, Z.energy))
+    assert a / tot > 0.95
+
+
+def test_dipole_synchrotron_radiation():
+    from leac import mdi
+    assert mdi.deflection_rad(7000.0, 4.0) == pytest.approx(1.71e-4, rel=1e-2)   # LHCb on LHC protons
+    assert mdi.deflection_rad(45.6, 4.0) == pytest.approx(0.0263, rel=1e-2)
+    # U = C_gamma E^4 theta / (2 pi rho) for a bend of angle theta
+    e, b, l = 45.6, 1.0, 4.0
+    rho = e / (0.299792458 * b)
+    assert mdi.sr_energy_loss_gev(e, b, l) == pytest.approx(8.846e-5 * e**4 * (l / rho) / (2 * np.pi * rho), rel=1e-9)
+    assert mdi.sr_power_w(e, Z.current, b, l) > 1e7
+
+
+def test_arm_tilt_nuisance_only_inflates():
+    D = targets.GASES["D"]
+    lum = yields.integrated_lumi_nb(beamgas.luminosity(Z, 1e14, D), 4 * 1.2e7)
+    y = yields.binned_yields(Z.energy, 1, 2, lum, detector=acceptance.DETECTORS["lhcb+central"],
+                             x_edges=yields.log_edges(1e-3, 1, 5), q2_edges=yields.log_edges(1, 1e3, 8))
+    ds = fits.AsymDataset.from_yields(y, e_beam=Z.energy)
+    s0 = fits.sigma_2C3u_minus_C3d([ds])
+    s1 = fits.sigma_2C3u_minus_C3d([ds], arm_tilt=True)
+    s2 = fits.sigma_2C3u_minus_C3d([ds], arm_tilt=True, tilt_prior=1e-4)
+    assert s0 <= s2 <= s1 and np.isfinite(s1)

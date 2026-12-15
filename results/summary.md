@@ -112,3 +112,39 @@ For reference the EIC plans ~10 fb^-1 per year and beam-energy configuration.
 | FCC-ee WW | 16.6 | 188 | 6.3e1 | 5.7e3 | 9.6e-4 | - | 6.34e+03 |
 | FCC-ee ZH | 19.0 | 221 | 1.5e1 | 1.3e3 | 8.9e-4 | - | 6.83e+03 |
 | FCC-ee tt-bar | 21.7 | 257 | 3.3e0 | 2.8e2 | 1.4e-3 | - | 7.68e+03 |
+
+## 9a. LHCb-like forward arms: accepted fraction of the e-D DIS cross section (Q2>1, W2>4, y>0.01)
+
+Arms along each outgoing beam, |theta_x|<300 mrad, |theta_y|<250 mrad, theta>theta_min, 5 mrad dead cone around the other beam's pipe at 30 mrad; plus the central detector (>150 mrad).
+
+| stage | central+LumiCal | arms 2 mrad | arms 5 mrad | arms 10 mrad | arms 20 mrad | arms 10 mrad, y>0.1 | current jet in central | current jet in arms 10 mrad |
+|---|---|---|---|---|---|---|---|---|
+| FCC-ee Z | 9% | 98% | 98% | 98% | 98% | 80% | 44% | 99% |
+| FCC-ee WW | 2% | 99% | 99% | 99% | 45% | 66% | 37% | 96% |
+| FCC-ee ZH | 1% | 100% | 100% | 79% | 18% | 54% | 33% | 94% |
+| FCC-ee tt-bar | 0% | 100% | 100% | 34% | 7% | 27% | 30% | 90% |
+
+## 9b. Why an LHCb-style dipole cannot sit on the beam line (4 Tm = 1 T x 4 m), per beam
+
+The FCC-ee synchrotron-radiation budget is 50 MW per beam for the whole ring.
+
+| stage | beam deflection [mrad] | SR power [MW] | critical energy [MeV] |
+|---|---|---|---|
+| FCC-ee Z | 26.3 | 13.6 | 1.4 |
+| FCC-ee WW | 15.0 | 4.4 | 4.3 |
+| FCC-ee ZH | 10.0 | 2.0 | 9.6 |
+| FCC-ee tt-bar | 6.6 | 0.9 | 22.1 |
+| LHC 7 TeV p (LHCb) | 0.17 | ~0 | - |
+
+## 9c. 2C3u - C3d from the Z run (4 yr, D) with LHCb-like arms
+
+Beam-lifetime limit for D: 5.4e16 atoms/cm^2. A dedicated (non-colliding) IP can tolerate LHCb-like pile-up, so mu = 0.1 is shown.
+
+| D density | detector | L / nucleon / beam | stat | syst 1e-4 | syst 1e-3 | syst 1e-4 + free arm tilts |
+|---|---|---|---|---|---|---|
+| 1e14 (mu~1e-3) | central+lumical | 1.6e33 | 0.048 | 0.052 | 0.115 | 0.054 |
+| 1e14 (mu~1e-3) | lhcb+central | 1.6e33 | 0.037 | 0.044 | 0.108 | 0.050 |
+| 1e15 (mu~1e-2) | central+lumical | 1.6e34 | 0.015 | 0.021 | 0.073 | 0.023 |
+| 1e15 (mu~1e-2) | lhcb+central | 1.6e34 | 0.012 | 0.020 | 0.069 | 0.022 |
+| 8.5e15 (mu=0.1, dedicated IP) | central+lumical | 1.4e35 | 0.005 | 0.012 | 0.055 | 0.013 |
+| 8.5e15 (mu=0.1, dedicated IP) | lhcb+central | 1.4e35 | 0.004 | 0.011 | 0.053 | 0.013 |
