@@ -44,9 +44,10 @@ print(fits.sigma_2C3u_minus_C3d([fits.AsymDataset.from_yields(y)]))
 | `leac/structure.py` | ALLM97 F₂ᵖ, F₂ⁿ/F₂ᵖ, SLAC E139 EMC ratio, LO valence quarks, γZ couplings, κ_Z, xF̃₃ in terms of C₃q |
 | `leac/dis.py` | e± NC cross sections with γZ interference; charge asymmetry; Coulomb distortion (effective-momentum approximation) |
 | `leac/elastic.py` | Kelly form factors; Rosenbluth cross section; ε; elastic count reach |
-| `leac/acceptance.py` | detector models (ideal, central >150 mrad, + LumiCal, + forward tagger) including the 30 mrad crossing angle |
+| `leac/acceptance.py` | detector models (ideal, central >150 mrad, + LumiCal, + forward tagger, LHCb-like two-arm spectrometer `lhcb_like(theta_min)` with the other beam's pipe as a dead cone), 30 mrad crossing angle |
+| `leac/mdi.py` | machine–detector interface: dipole beam deflection, synchrotron-radiation power, critical energy, rough spectrometer resolution |
 | `leac/yields.py` | binned e⁻ and e⁺ yields and dA/dC₃q in (x, Q²) |
-| `leac/fits.py` | Fisher matrix for C₃u, C₃d with a free e⁺/e⁻ normalisation offset and a systematic floor |
+| `leac/fits.py` | Fisher matrix for C₃u, C₃d with a free e⁺/e⁻ normalisation offset, a systematic floor, and optional arm-to-arm efficiency tilts |
 | `leac/plotting.py` | Tufte style (range frames, direct labels, single-panel PDFs) |
 | `scripts/run_studies.py` | all studies → `figures/*.pdf`, `results/summary.md`, `results/summary.json` |
 

@@ -216,13 +216,123 @@ polarised-lepton and double-spin physics, and full final-state acceptance.
 4. **Polarised-target operation** with 27 ns bunch spacing at the Z stage
    risks depolarisation from bunch-field resonances, as seen at HERMES.
 
-## 10. Bottom line
+## 10. What if the detector were a forward spectrometer, like LHCb?
+
+LHCb is the natural template. It is already a fixed-target experiment at a
+collider (SMOG and SMOG2), and its 10–300 mrad acceptance (pseudorapidity 2–5)
+is close to where the boosted DIS final state goes. The framework models
+**an LHCb-like arm along each outgoing beam**:
+`acceptance.lhcb_like(theta_min)`, covering |θ_x| < 300 mrad and
+|θ_y| < 250 mrad above θ_min. The model includes a 5 mrad dead cone where the
+other beam's pipe crosses the arm at the 30 mrad crossing angle, and keeps the
+central detector above 150 mrad. Each arm sees only the forward-scattered
+leptons of its own beam, so one arm measures e⁻ and the other e⁺.
+
+**Acceptance is recovered.** Accepted fraction of the e⁻D DIS cross section
+(Q² > 1 GeV², W² > 4 GeV²):
+
+| stage | central + LumiCal | arms, θ_min = 2 mrad | 5 mrad | 10 mrad | 20 mrad | current jet: central | current jet: arms (10 mrad) |
+|---|---|---|---|---|---|---|---|
+| Z | 9 % | 98 % | 98 % | 98 % | 98 % | 44 % | 99 % |
+| WW | 2 % | 99 % | 99 % | 99 % | 45 % | 37 % | 96 % |
+| ZH | 1 % | 100 % | 100 % | 79 % | 18 % | 33 % | 94 % |
+| tt̄ | 0 % | 100 % | 100 % | 34 % | 7 % | 30 % | 90 % |
+
+Figures: [accepted fraction vs θ_min](../figures/forward_theta_min.pdf),
+[Z acceptance map](../figures/acceptance_Z_lhcb.pdf),
+[tt̄ acceptance map](../figures/acceptance_tt_lhcb.pdf),
+[Z yields](../figures/yields_Z_D_lhcb.pdf).
+
+* At the Z stage the arms collect essentially the full Q² > 1 plane with an
+  inner edge anywhere up to 20 mrad, because no electron with Q² > 1 and W > 2 GeV is
+  scattered below about 22 mrad. LHCb's 10 mrad edge is therefore comfortably enough.
+  The higher-energy stages need 5 mrad or less.
+  - Yield at the Z stage (10¹⁴ D cm⁻²): about 3×10⁹ DIS events per year per charge.
+  - A spectrometer with RICH particle identification sees 90–99 % of current
+    jets, compared with 30–44 % in the central detector. This opens HERMES-style
+    semi-inclusive DIS (SIDIS) with identified π/K/p and hadronisation in
+    nuclei over ν = 2–170 GeV. That programme is not possible with the
+    central detector alone.
+* **The electroweak measurement barely changes.** σ(2C₃u−C₃d) goes from 0.048 to
+  0.037 at 10¹⁴ D cm⁻², because the asymmetry grows like Q² and the high-Q²,
+  high-y events already reach the central detector. The arms make the
+  inclusive, SIDIS and nuclear programme possible; they are not what the
+  C₃q measurement needs.
+
+**The magnet cannot be LHCb's.** A dipole whose field the beams cross bends
+45.6 GeV electrons, not 7 TeV protons:
+
+| per beam, 4 Tm dipole | Z | WW | ZH | tt̄ | (LHC p, for scale) |
+|---|---|---|---|---|---|
+| beam deflection | 26 mrad | 15 mrad | 10 mrad | 6.6 mrad | 0.17 mrad |
+| synchrotron radiation (1 T × 4 m) | 13.6 MW | 4.4 MW | 2.0 MW | 0.9 MW | ~0 |
+
+The ring's synchrotron-radiation budget is 50 MW per beam in total. Both beams
+must therefore stay in a **field-free channel**. Two ways to do that:
+
+* a toroidal magnet, which has zero field on its axis (as in the ATLAS
+  forward toroids or a muon-spectrometer geometry), with a magnetically
+  shielded tube for the other beam's pipe at 30 mrad;
+* no magnet for the lepton arm at all. The scattered lepton's charge is known
+  from which arm it enters, so its kinematics need only tracking for the angle
+  and an electromagnetic calorimeter for E′, as at HERA.
+
+The cost of calorimetric E′ is resolution at low y. With δE′/E′ of about 2 %,
+a cut at y > 0.1 keeps 80 % of the Z-stage cross section (27 % at tt̄). That
+cut costs nothing for C₃q, which lives at high y. Hadron momenta for SIDIS
+still need a field, from a toroid or a dipole with a shielded beam channel.
+
+**Where it would go: a dedicated, non-colliding fixed-target IP.** The space
+an LHCb-like spectrometer needs (about 20 m along each outgoing beam) is
+occupied at a collider IP by the final-focus quadrupoles (L* ≈ 2.2 m). But
+beam–gas luminosity does not depend on β*. An IP converted to fixed-target
+use could therefore run relaxed optics, with large β* and quadrupoles moved
+outside the spectrometers, and would have no e⁺e⁻ collisions. Consequences:
+
+* the pile-up limit becomes the experiment's own. An LHCb-style triggerless
+  readout makes μ ≈ 0.1 beam–gas interactions per crossing reasonable. That
+  means 8.5×10¹⁵ D cm⁻², about 1.4×10³⁵ cm⁻²s⁻¹ per nucleon per beam at the
+  Z stage, still a factor of 6 below the beam-lifetime limit (5.4×10¹⁶);
+* the e⁺/e⁻ measurement then becomes systematics-limited. The statistical
+  error is 0.004; with a 10⁻⁴ per-bin systematic it is 0.011; with 10⁻³ it is
+  0.053. Free, smooth arm-to-arm efficiency differences (linear in ln θ and
+  E′, fitted as nuisances) cost little, about 0.011 → 0.013, because they do
+  not mimic the Q² growth of the signal. An *arbitrary* efficiency map,
+  however, is fully degenerate with the physics. Inter-arm calibration
+  therefore becomes the central experimental problem. Useful handles:
+  - a low rate of deliberate e⁺e⁻ collisions at this IP, whose Bhabha events
+    put an e⁻ in one arm and an e⁺ in the other at the same angle and energy;
+  - elastic e±p at ε ≈ 1;
+  - the low-Q² DIS region, where the asymmetry vanishes;
+* the e⁺e⁻ programme loses that IP's luminosity, roughly a quarter of the
+  4-IP total. The exact figure depends on beam–beam limits not modelled here.
+  This is the real price of the option.
+
+Figure: [C₃q sensitivity vs density](../figures/C3q_sensitivity_forward.pdf).
+
+**Verdict.** At a dedicated IP, a two-arm forward spectrometer with LHCb's
+acceptance turns the gas target from a niche electroweak measurement into a
+full **fixed-target eA programme**:
+* inclusive structure functions over the whole Q² > 1 plane;
+* SIDIS with identified hadrons;
+* hadronisation in nuclei across the formation-length region;
+* both lepton charges on any gas, polarised H/D/³He included.
+
+It would run at 10³⁴–10³⁵ cm⁻²s⁻¹ per nucleon, up to about 10× the EIC peak
+luminosity, at √s ≈ 9 GeV. The design has to start from the electron-ring constraints LHCb
+never faced: synchrotron radiation from any field on the beam line, the other
+beam's pipe inside the acceptance, and the loss of one e⁺e⁻ IP.
+
+## 11. Bottom line
 
 A gas target at an FCC-ee IP gives about 10³³–10³⁴ cm⁻²s⁻¹ per nucleon *for
 each lepton charge simultaneously*, during the Z run. Its strongest, unique
 case is the **e⁺/e⁻ charge asymmetry**: σ(2C₃u−C₃d) ≈ 0.02–0.05, against
 today's ±0.38. A second strong case is a **two-charge Coulomb-distortion and
 nuclear programme on noble gases**. It does not compete with the EIC on (x, Q²)
-reach or spin physics, and its usefulness depends on forward lepton
-acceptance (10–150 mrad), which the current FCC-ee detector and MDI designs
-do not provide.
+reach or spin physics. With the existing FCC-ee detectors only about 9 % of
+DIS events are seen. An LHCb-like two-arm forward spectrometer at a dedicated,
+non-colliding IP recovers about 98 % of the DIS cross section and about 99 % of
+the current jets at the Z stage, and allows about 10³⁵ cm⁻²s⁻¹ per nucleon. That
+makes a full fixed-target eA programme possible (Section 10), provided the
+beams cross it in a field-free channel and one e⁺e⁻ IP is given up.
